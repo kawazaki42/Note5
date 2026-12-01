@@ -297,11 +297,11 @@ subnetwork access protocol
 
 === ethernet
 
-ethertype < 0x0600
+ethertype > 0x0600
 
 === llc
 
-length > 0x0600 ($1536_(10)$)
+length <= 0x0600 ($1536_(10)$)
 
 === snap
 
