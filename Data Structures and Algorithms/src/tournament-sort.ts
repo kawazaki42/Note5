@@ -113,13 +113,66 @@ export default class TournamentSortingTree<T> {
 
   static *layers<T>(input: T[]) {
     let result = input;
-    
+
     yield input;
-    
+
     while (result.length > 1) {
       result = TournamentSortingTree.pairMaxes(result).toArray();
       yield result;
     }
+  }
+
+  popRoot(): T | null {
+    const result = this.flatData[0];
+
+    if (result === undefined)
+      return null;
+
+    let cur = 0;
+
+    while (true) {
+      const left = ArrayTreeRelatives.leftChildOf(cur);
+      const right = ArrayTreeRelatives.rightChildOf(cur);
+
+      if (result === this.flatData[left]) {
+        cur = left;
+      } else if (result === this.flatData[right]) {
+        cur = right;
+      } else {
+        delete this.flatData[cur];
+        break;
+      }
+    }
+
+    while (cur > 0) {
+      cur = ArrayTreeRelatives.parent(cur);
+      const newValue = this.minChildOf(cur);
+
+      if (newValue !== null)
+        this.flatData[cur] = newValue;
+      else
+        delete this.flatData[cur];
+    }
+
+    return result;
+  }
+
+  private minChildOf(index: number): T | null {
+    const left = ArrayTreeRelatives.leftChildOf(index);
+    const right = ArrayTreeRelatives.rightChildOf(index);
+
+    // if (left === undefined && right === undefined)
+
+    const atLeft = this.flatData[left];
+    const atRight = this.flatData[right];
+
+    if (!present(atLeft))
+      return atRight ?? null;
+
+    if (!present(atRight))
+      return atLeft ?? null;
+
+    return atLeft < atRight ? atLeft : atRight;
   }
 }
 
