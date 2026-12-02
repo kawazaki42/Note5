@@ -1,30 +1,5 @@
 import { ArrayTreeRelatives } from "./ArrayTree";
 
-interface MermaidOptions {
-  brackets: [string, string]
-}
-
-function mermaidNode(index: number, value: string, { brackets: [open, close] }: MermaidOptions): string {
-  return `${index}${open}${value}${close}`;
-}
-
-export function arrayTreeToMermaid<T>(flatData: T[], opts: MermaidOptions = { brackets: ['((', '))'] }): string {
-  return flatData.map((value, index) => {
-    if (value === undefined)
-      return '';
-
-    const node = mermaidNode(index, String(value), opts);
-
-    if (index === 0)
-      return node;
-
-    const parentId = ArrayTreeRelatives.parent(index);
-    // const parent = mermaidNode(parentId)
-
-    return `${parentId} --> ${node}`;
-  }).join('\n');
-}
-
 export default class TournamentSortingTree<T> {
   flatData: T[];
 
@@ -79,8 +54,7 @@ export default class TournamentSortingTree<T> {
   popRoot(): T | null {
     const result = this.flatData[0];
 
-    if (result === undefined)
-      return null;
+    if (result === undefined) return null;
 
     let cur = 0;
 
@@ -102,10 +76,8 @@ export default class TournamentSortingTree<T> {
       cur = ArrayTreeRelatives.parent(cur);
       const newValue = this.minChildOf(cur);
 
-      if (newValue !== null)
-        this.flatData[cur] = newValue;
-      else
-        delete this.flatData[cur];
+      if (newValue !== null) this.flatData[cur] = newValue;
+      else delete this.flatData[cur];
     }
 
     return result;
@@ -118,11 +90,9 @@ export default class TournamentSortingTree<T> {
     const atLeft = this.flatData[left];
     const atRight = this.flatData[right];
 
-    if (!present(atLeft))
-      return atRight ?? null;
+    if (!present(atLeft)) return atRight ?? null;
 
-    if (!present(atRight))
-      return atLeft ?? null;
+    if (!present(atRight)) return atLeft ?? null;
 
     return atLeft < atRight ? atLeft : atRight;
   }
@@ -130,4 +100,36 @@ export default class TournamentSortingTree<T> {
 
 function present<T>(value: T | null | undefined) {
   return value !== undefined && value !== null;
+}
+
+interface MermaidOptions {
+  brackets: [string, string];
+}
+
+function mermaidNode(
+  index: number,
+  value: string,
+  { brackets: [open, close] }: MermaidOptions,
+): string {
+  return `${index}${open}${value}${close}`;
+}
+
+export function arrayTreeToMermaid<T>(
+  flatData: T[],
+  opts: MermaidOptions = { brackets: ["((", "))"] },
+): string {
+  return flatData
+    .map((value, index) => {
+      if (value === undefined) return "";
+
+      const node = mermaidNode(index, String(value), opts);
+
+      if (index === 0) return node;
+
+      const parentId = ArrayTreeRelatives.parent(index);
+      // const parent = mermaidNode(parentId)
+
+      return `${parentId} --> ${node}`;
+    })
+    .join("\n");
 }

@@ -202,7 +202,6 @@ export class LinkedBinaryTreeNode<T> {
   }
 }
 
-
 function* linksIn<T>(
   tree: LinkedBinaryTreeNode<T>,
 ): Generator<[number, number, T]> {
