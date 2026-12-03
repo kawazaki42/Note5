@@ -1,12 +1,32 @@
 import LinkedBinarySearchTree from "../src/LinkedBinarySearchTree.ts";
+import { toMermaid } from "../src/LinkedBinaryTree.ts";
 // import { describe, it, expect } from "bun:test";
 
-function sample(): LinkedBinarySearchTree<number> {
+function sample(trace: boolean = false): LinkedBinarySearchTree<number> {
   const tree = new LinkedBinarySearchTree<number>();
 
   const elems = [5, 7, 2, 8, 6, 3, 1, 9, 4, 0];
 
-  elems.forEach((it) => tree.insert(it));
+  // const paths = elems.map((it) => tree.insert(it));
+
+  // if (trace) {
+  //   toMermaid(tree.)
+  // }
+
+  for (const e of elems) {
+
+    if (trace)
+      console.log(`inserting ${e}`);
+
+    const path = tree.insert(e);
+
+    if (trace) {
+      if (tree.root !== null)
+        console.log(toMermaid(tree.root));
+      console.log(`inserted at: ${path}`);
+      console.log();
+    }
+  }
 
   return tree;
 }
@@ -21,13 +41,13 @@ const toc = {
   insert() {
     // expect(sample).not.toThrow();
 
-    const tree = sample();
+    const tree = sample(true);
 
     // console.debug(root.flattenBroad({}));
     // console.debug(tree);
     // console.debug(JSON.stringify(root));
 
-    dumpYaml(tree);
+    // dumpYaml(tree);
 
     // Bun.stderr.
     // Bun.write
@@ -39,11 +59,13 @@ const toc = {
 
     tree.delete(5);
 
-    dumpYaml(tree);
+    // dumpYaml(tree);
   },
 
   search() {
     const tree = sample();
+
+    console.debug('searching for: 3');
 
     console.debug(tree.search(3));
   },

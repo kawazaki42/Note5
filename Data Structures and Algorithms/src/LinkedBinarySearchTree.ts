@@ -3,12 +3,13 @@ import LinkedBinaryTree, { LinkedBinaryTreeNode } from "./LinkedBinaryTree.ts";
 export type Path = (0 | 1)[];
 
 export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
-  insert(elem: T) {
+  insert(elem: T): Path {
+    const path: Path = [];
     const newNode = new LinkedBinaryTreeNode(elem);
 
     if (!this.root) {
       this.root = newNode;
-      return;
+      return [];
     }
 
     let cursor = this.root;
@@ -16,17 +17,21 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     while (true) {
       if (elem <= cursor.data) {
         if (!cursor.left) {
+          path.push(0);
           cursor.left = newNode;
-          return;
+          return path;
         }
 
+        path.push(0);
         cursor = cursor.left;
       } else {
         if (!cursor.right) {
+          path.push(1);
           cursor.right = newNode;
-          return;
+          return path;
         }
 
+        path.push(1);
         cursor = cursor.right;
       }
     }
