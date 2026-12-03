@@ -1,6 +1,6 @@
 import TournamentSortingTree, {
   arrayTreeToMermaid,
-} from "../src/tournament-sort";
+} from "../src/TournamentSortingTree";
 
 const tree = new TournamentSortingTree([4, 2, 1, 3, 6, 5, 7, 8, 9]);
 
