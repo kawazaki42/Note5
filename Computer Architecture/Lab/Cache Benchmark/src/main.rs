@@ -1,13 +1,16 @@
+use std::collections::BTreeMap;
+use std::collections::HashMap;
+use std::collections::hash_map;
 use std::hint::black_box; // prevent optimizations
 use std::time;
-use rand::random;
+// use rand::random;
 use rand::fill;
 
 const SAMPLE_ARRAY_SIZE: usize = 1e6 as usize;
 const RETRIES: usize = 10;
 
 type SampleItem = u64;
-type SampleArray = [SampleItem; SAMPLE_ARRAY_SIZE];
+// type SampleArray = [SampleItem; SAMPLE_ARRAY_SIZE];
 
 // fn array_access_times(sample: &mut SampleArray) -> Box<[time::Duration; SAMPLE_ARRAY_SIZE]> {
 fn array_access_times(sample: &mut [SampleItem]) -> Vec<time::Duration> {
@@ -61,13 +64,19 @@ fn main() {
         // println!("{:#?}", array_access_times(&mut sample));
     
     // println!("{:?}", sample);
-        
-        
+
+    // let mut frequencies = HashMap::with_capacity(sample.len());
+    let mut frequencies = BTreeMap::new();
+
     for i in array_access_times(&mut sample) {
-        println!("{i:?}")
+        // println!("{i:?}")
+        let cur = frequencies.get(&i).unwrap_or(&0);
+        frequencies.insert(i, cur + 1);
     }
 
+    // for (k, v) in frequencies {
 
+    // }
 
-    // println!("Hello, world!");
+    println!("{frequencies:#?}");
 }
