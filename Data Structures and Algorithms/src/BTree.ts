@@ -1,10 +1,5 @@
 import assert from "assert";
 
-type Repr<T> = {
-  data: string;
-  children: (Repr<T> | "null")[];
-};
-
 export class BTreeNode<T> {
   data: T[];
   children: (BTreeNode<T> | null)[];
@@ -18,15 +13,6 @@ export class BTreeNode<T> {
     this.children = children;
     this.capacity = capacity;
   }
-
-  // repr(): Repr<T> {
-  //   const result: Repr<T> = {
-  //     data: JSON.stringify(this.data),
-  //     children: this.children.map((it) => it?.repr() ?? "null"),
-  //   };
-
-  //   return result;
-  // }
 
   isLeaf(): boolean {
     return !this.children.some((it) => it !== null);
@@ -48,6 +34,21 @@ export class BTreeNode<T> {
     // while (elem > this.data[i]!) i++
 
     return i;
+  }
+
+  searchFlat(element: T): [boolean, number] {
+    let i = 0;
+    for (; i < this.data.length; i++) {
+      // by default: this.data[i] < element
+      if (this.data[i]! > element)
+        break;
+      if (element === this.data[i]!)
+        return [true, i];
+    }
+
+    // while (elem > this.data[i]!) i++
+
+    return [false, i];
   }
 
   // only use for leaves
@@ -139,99 +140,7 @@ export class BTreeNode<T> {
     // return [newRootValue, leftNode, rightNode];
     return new BTreeNode([newRootValue], [leftNode, rightNode], this.capacity);
   }
-
-  // splitInsert(elem: T): BTreeNode<T> {
-
-  //   // if (this.data.length < this.capacity) {
-  //   //   // this.data.push(elem);
-  //   //   this.push(elem);
-  //   //   return this;
-  //   // }
-
-  //   let data: T[] = [newRootValue];
-  //   let children: (BTreeNode<T> | null)[] = [leftNode, rightNode];
-
-  //   const rightNodePlus = rightNode.splitInsert(elem);
-  //   if (rightNodePlus !== rightNode) {
-  //     // const rightRoot = rightNodePlus.data[0]!;
-  //     // if (rightRoot! > newRootValue!) {
-  //     //   data = [newRootValue, rightRoot]
-  //     // }
-  //     data.push(...rightNodePlus.data);
-  //     children.splice(1, 1, ...rightNodePlus.children);
-  //   }
-  //   // if (rightNode.data.length === 1 && rightNode.isLeaf())
-
-  //   return new BTreeNode(data, children, this.capacity);
-
-  //   // return [newRoot!, leftNode, rightNode];
-  // }
-
-  // split(): [T, BTreeNode<T>, BTreeNode<T>] | null {
-  //   this.validate();
-
-  //   // if (this.children.length !== 4) return null;
-  //   if (this.data.length !== this.capacity)
-  //     return null;
-
-  //   // assert(this.data.length === 3);
-  //   assert(!this.data.some((it) => it === undefined));
-  //   assert(!this.children.some((it) => it === undefined));
-
-  //   // const [left, center, right] = this.data as [T, T, T];
-  //   // const [ll, lr, rl, rr] = this.children as [
-  //   //   BTreeNode<T>,
-  //   //   BTreeNode<T>,
-  //   //   BTreeNode<T>,
-  //   //   BTreeNode<T>,
-  //   // ];
-
-  //   const centerIndex = Math.floor(this.capacity / 2);
-
-    
-
-  //   const leftElems = this.data.slice(0, centerIndex);
-  //   const newRoot = this.data[centerIndex];
-  //   const rightElems = this.data.slice(centerIndex + 1);
-
-  //   const leftNode = new BTreeNode(leftElems, [ll, lr], this.capacity);
-  //   const rightNode = new BTreeNode(rightElems, [rl, rr], this.capacity);
-
-  //   return [newRoot!, leftNode, rightNode];
-  // }
-
-  // childFor(element: T): ChildInfo<T> {
-  //   for (let i = 0; i < this.data.length; i++) {
-  //     const cur = this.data[i];
-  //     const child = this.children[i];
-
-  //     if (!cur) throw Error();
-
-  //     if (child === undefined) throw Error();
-
-  //     if (element < cur) {
-  //       return {
-  //         link: i,
-  //         node: child,
-  //       };
-  //     }
-  //   }
-
-  //   const node = this.children.at(-1);
-
-  //   if (node === undefined) throw Error();
-
-  //   return {
-  //     link: this.children.length - 1,
-  //     node,
-  //   };
-  // }
 }
-
-// interface ChildInfo<T> {
-//   node: BTreeNode<T> | null;
-//   link: number;
-// }
 
 export class BTree<T> {
   root: BTreeNode<T> | null = null;
@@ -277,6 +186,33 @@ export class BTree<T> {
 
       if (next.every(it => it === null))
         break;
+    }
+  }
+
+  search(element: T) {
+    if (this.root === null)
+      return null;
+
+    let cursor = this.root;
+    // let layer = [this.root];
+    
+    const path: number[] = [];
+
+    while (true) {
+      // for (const cursor of layer) {
+        const [found, index] = cursor.searchFlat(element);
+
+        if (found)
+          return [path, index];
+
+        path.push(index);
+        const newCursor = cursor.children[index];
+
+        if (newCursor === null || newCursor === undefined)
+          return null;
+
+        cursor = newCursor;
+      // }
     }
   }
 

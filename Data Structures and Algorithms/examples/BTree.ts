@@ -9,3 +9,6 @@ console.log('graph TD');
 toMermaid(tree).forEach(line => console.log(line));
 
 console.log('```');
+console.log();
+
+console.log(tree.search(9));
