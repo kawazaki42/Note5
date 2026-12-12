@@ -1,5 +1,5 @@
 import RBTree from "../src/RBTree";
-import { toMermaid } from "../src/LinkedBinaryTree";
+import { toMermaid } from "../src/RBTree";
 
 const tree = new RBTree();
 

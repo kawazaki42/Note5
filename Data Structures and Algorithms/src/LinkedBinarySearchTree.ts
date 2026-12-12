@@ -1,3 +1,4 @@
+import { relation } from "./AVLTree.ts";
 import LinkedBinaryTree, { Node } from "./LinkedBinaryTree.ts";
 
 export type Path = (0 | 1)[];
@@ -41,6 +42,43 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
         path.push(cursor);
         cursor = cursor.right;
       }
+    }
+  }
+
+  protected static traceLeftmost<T>(start: Node<T>): Node<T>[] {
+    const path: Node<T>[] = [];
+
+    // let replaceCursor: (newValue: Node<T> | null) => void =
+    //   newValue => this.root = newValue;
+    
+    // if (this.root === null)
+    //   return [null, replaceCursor];
+
+    let cursor = start;
+
+    while (true) {
+      
+      path.push(cursor);
+      // if (elem < cursor.data) {
+        // const closedCursor = cursor;
+        // replaceCursor = newValue => closedCursor.left = newValue;
+        
+        if (cursor.left === null)
+          return path;
+        
+        cursor = cursor.left;
+      // } else if (elem > cursor.data) {
+      //   const closedCursor = cursor;
+      //   replaceCursor = newValue => closedCursor.right = newValue;
+
+      //   if (cursor.right === null)
+      //     return [null, replaceCursor];
+
+      //   cursor = cursor.right;
+      // } else
+      //   return [path, replaceCursor];
+
+      // if (elem === cursor.data)
     }
   }
 
@@ -179,13 +217,21 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     this.deleteAndGetPath(elem);
   }
 
-  deleteAndGetPath(element: T): Node<T>[] | null {
+  deleteAndGetPath(element: T): [Node<T>[], 'left' | 'right' | null] | null {
     const [path, setNode] = this.traceNode(element);
 
     if (path === null)
       return null;
 
     const cursor = path.at(-1)!;
+
+    const parent = path.at(-2);
+
+    let rel = null;
+
+    if (parent !== undefined) {
+      rel = relation(parent, cursor);
+    }
 
     // if (cursor === undefined) {
     //   setNode(null);
@@ -194,17 +240,17 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
 
     if (cursor.left === null) {
       setNode(cursor.right);
-      return path;
+      return [path, rel];
     }
 
     if (cursor.right === null) {
       setNode(cursor.left);
-      return path;
+      return [path, rel];
     }
 
     const newValue = LinkedBinarySearchTree.popLeftmost(cursor.right, newValue => cursor.right = newValue);
     cursor.data = newValue;
-    return path;
+    return [path, rel];
   }
 
   // delete(elem: T): LinkedBinaryTreeNode<T> | null {
