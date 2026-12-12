@@ -146,4 +146,10 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         const path = super.insertWithPath(element);
         this.balance(path);
     }
+
+    // override delete(element: T) {
+    //     const [path, setNode] = this.traceNode(element);
+
+
+    // }
 }

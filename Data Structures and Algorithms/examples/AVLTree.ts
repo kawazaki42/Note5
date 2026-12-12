@@ -30,13 +30,14 @@ tree.elements({}).forEach(it => {
 function dump() {
     console.log('```mermaid');
     console.log('graph TD');
-    console.log(toMermaid(tree.root!)) //.forEach(line => console.log(line));
+    if (tree.root !== null)
+        console.log(toMermaid(tree.root)) //.forEach(line => console.log(line));
 
     console.log('```');
     console.log();
 }
 
-[4, 2, 1, 3, 6, 5, 7, 8, 9].forEach(value => {
+[4, 2, 1, 3, 6, 5, 7, 8, 9, 0].forEach(value => {
   console.log(`deleting ${value}`);
   tree.delete(value);
   dump();

@@ -44,10 +44,47 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     }
   }
 
+  traceNode(elem: T): [Node<T>[] | null, (newValue: Node<T> | null) => void] {
+    const path: Node<T>[] = [];
+
+    let replaceCursor: (newValue: Node<T> | null) => void =
+      newValue => this.root = newValue;
+    
+    if (this.root === null)
+      return [null, replaceCursor];
+
+    let cursor = this.root;
+
+    while (true) {
+      path.push(cursor);
+
+      if (elem < cursor.data) {
+        const closedCursor = cursor;
+        replaceCursor = newValue => closedCursor.left = newValue;
+
+        if (cursor.left === null)
+          return [null, replaceCursor];
+
+        cursor = cursor.left;
+      } else if (elem > cursor.data) {
+        const closedCursor = cursor;
+        replaceCursor = newValue => closedCursor.right = newValue;
+
+        if (cursor.right === null)
+          return [null, replaceCursor];
+
+        cursor = cursor.right;
+      } else
+        return [path, replaceCursor];
+
+      // if (elem === cursor.data)
+    }
+  }
+
   search(elem: T): Path | null {
     const path: (0 | 1)[] = [];
 
-    if (!this.root) return null;
+    if (this.root === null) return null;
 
     let cursor = this.root;
 
@@ -125,9 +162,9 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     return cursor;
   }
 
-  static popLeftmost<T>(root: Node<T>, replace: (value: Node<T> | null) => void): T {
+  static popLeftmost<T>(root: Node<T>, replaceRoot: (value: Node<T> | null) => void): T {
     if (root.left === null) {
-      replace(root.right);
+      replaceRoot(root.right);
       return root.data;
     }
 
@@ -136,9 +173,38 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
 
   // delete(elem: T): LinkedBinaryTreeNode<T> | null {
   delete(elem: T): void {
-    if (!this.root) return;
+    // if (!this.root) return;
 
-    this.root = LinkedBinarySearchTree.recursiveDelete(this.root, elem);
+    // this.root = LinkedBinarySearchTree.recursiveDelete(this.root, elem);
+    this.deleteAndGetPath(elem);
+  }
+
+  deleteAndGetPath(element: T): Node<T>[] | null {
+    const [path, setNode] = this.traceNode(element);
+
+    if (path === null)
+      return null;
+
+    const cursor = path.at(-1)!;
+
+    // if (cursor === undefined) {
+    //   setNode(null);
+    //   return [];
+    // }
+
+    if (cursor.left === null) {
+      setNode(cursor.right);
+      return path;
+    }
+
+    if (cursor.right === null) {
+      setNode(cursor.left);
+      return path;
+    }
+
+    const newValue = LinkedBinarySearchTree.popLeftmost(cursor.right, newValue => cursor.right = newValue);
+    cursor.data = newValue;
+    return path;
   }
 
   // delete(elem: T): LinkedBinaryTreeNode<T> | null {

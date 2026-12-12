@@ -291,3 +291,8 @@ graph TD
 0 --> 2((null))
 ```
 
+deleting 0
+```mermaid
+graph TD
+```
+
