@@ -203,11 +203,10 @@ export class LinkedBinaryTreeNode<T> {
 
     while (order.length !== 0) {
       // console.log(order.map(it => it.data));
-      if (order.every(it => it === null)) break;
-
       for (const node of order) {
         if (node === null) {
           yield null;
+          more.push(null, null);
           continue;
         }
 
@@ -217,12 +216,16 @@ export class LinkedBinaryTreeNode<T> {
 
         // children.forEach((it) => (it ? more.push(it) : void 0));
 
-        for (const child of children)
-          more.push(child);
+        // for (const child of children)
+        //   more.push(child);
+
+        more.push(...children);
 
         // action(node.data);
         yield node;
       }
+
+      if (order.every(it => it === null)) break;
 
       order = more;
       more = [];
@@ -304,6 +307,9 @@ function arrayTreeToMermaid<T>(
 
       const parentId = ArrayTreeRelatives.parent(index);
       // const parent = mermaidNode(parentId)
+
+      if (flatData[parentId] === undefined)
+        return '';
 
       return `${parentId} --> ${node}`;
     })

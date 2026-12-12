@@ -108,17 +108,30 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
       return cursor;
     }
 
-    // if (elem === cursor.data)
+    // found
 
-    if (!cursor.left) return cursor.right;
+    if (cursor.left === null) return cursor.right;
 
-    if (!cursor.right) return cursor.left;
+    if (cursor.right === null) return cursor.left;
 
-    const newRoot = cursor.left;
+    const replacement = this.popLeftmost(cursor.right, value => cursor.right = value);
 
-    LinkedBinarySearchTree.appendRightRecursively(newRoot, cursor.right);
+    cursor.data = replacement;
 
-    return newRoot;
+    // const newRoot = cursor.left;
+
+    // LinkedBinarySearchTree.appendRightRecursively(newRoot, cursor.right);
+
+    return cursor;
+  }
+
+  static popLeftmost<T>(root: LinkedBinaryTreeNode<T>, replace: (value: LinkedBinaryTreeNode<T> | null) => void): T {
+    if (root.left === null) {
+      replace(root.right);
+      return root.data;
+    }
+
+    return LinkedBinarySearchTree.popLeftmost(root.left, value => root.left = value)
   }
 
   // delete(elem: T): LinkedBinaryTreeNode<T> | null {
