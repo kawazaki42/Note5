@@ -1,9 +1,9 @@
 import { describe, expect, it, test } from "bun:test";
-import { BTree4, BTree4Node } from "../src/BTree.ts";
+import { BTree, BTreeNode } from "../src/BTree.ts";
 
 describe("2-3-4-tree", () => {
   it("inserts", () => {
-    const tree = new BTree4();
+    const tree = new BTree();
 
     [1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((it) => tree.insert(it));
 
@@ -11,7 +11,7 @@ describe("2-3-4-tree", () => {
   });
 
   test("node split algorithm", () => {
-    const node = new BTree4Node([1, 2, 3], [null, null, null, null]);
+    const node = new BTreeNode([1, 2, 3], [null, null, null, null]);
 
     // console.debug(node.split());
     // expect(node.split()).toMatchObject({

@@ -117,13 +117,7 @@ export class BTreeNode<T> {
     // return this.splitInsert(elem);
   }
 
-  split(): BTreeNode<T> {
-  // [T, BTreeNode<T>, BTreeNode<T>]
-    assert(!this.data.some((it) => it === undefined));
-    assert(!this.children.some((it) => it === undefined));
-
-    const centerIndex = Math.floor(this.capacity / 2);
-
+  splitExact(centerIndex: number) {
     const leftElems = this.data.slice(0, centerIndex);
     const newRootValue = this.data[centerIndex];
     const rightElems = this.data.slice(centerIndex + 1);
@@ -139,6 +133,36 @@ export class BTreeNode<T> {
 
     // return [newRootValue, leftNode, rightNode];
     return new BTreeNode([newRootValue], [leftNode, rightNode], this.capacity);
+  }
+
+  split(): BTreeNode<T> {
+  // [T, BTreeNode<T>, BTreeNode<T>]
+    assert(!this.data.some((it) => it === undefined));
+    assert(!this.children.some((it) => it === undefined));
+
+    const centerIndex = Math.floor(this.capacity / 2);
+
+    return this.splitExact(centerIndex);
+  }
+
+  popLeftmost(): T {
+    const left = this.children[0];
+    let result;
+
+    if (left !== null && left !== undefined) {
+      const result = left.popLeftmost();
+      if (left.data.length === 0)
+        this.children[0] = null;
+      return result;
+    }
+
+    result = this.data.shift();
+
+    assert(result !== undefined);
+
+    this.children.shift();
+
+    return result;
   }
 }
 
@@ -210,6 +234,51 @@ export class BTree<T> {
 
         if (newCursor === null || newCursor === undefined)
           return null;
+
+        cursor = newCursor;
+      // }
+    }
+  }
+
+  delete(element: T): boolean {
+    if (this.root === null)
+      return false;
+
+    let cursor = this.root;
+    // let layer = [this.root];
+    
+    // const path: (BTreeNode<T>)[] = [];
+
+    while (true) {
+      // for (const cursor of layer) {
+        const [found, index] = cursor.searchFlat(element);
+
+        if (found) {
+          let newChild;
+
+          if (cursor.data.length === 1) {
+            newChild = cursor;
+          } else {
+            newChild = cursor.splitExact(index);
+          }
+
+          const [left, right] = newChild.children;
+
+          assert(left !== null && left !== undefined);
+          assert(right !== null && right !== undefined);
+
+          const newValue = right.popLeftmost();
+
+          newChild.data = [newValue];
+          return true;
+        }
+          // return [path, index];
+
+        // path.push(index);
+        const newCursor = cursor.children[index];
+
+        if (newCursor === null || newCursor === undefined)
+          return false;
 
         cursor = newCursor;
       // }
@@ -324,5 +393,5 @@ export function *toMermaid<T>(tree: BTree<T>) {
     // prevLayer = layer;
   }
 
-  tree.layers()
+  // tree.layers()
 }

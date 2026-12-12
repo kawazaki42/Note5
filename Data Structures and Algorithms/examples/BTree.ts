@@ -12,3 +12,12 @@ console.log('```');
 console.log();
 
 console.log(tree.search(9));
+
+tree.delete(4);
+
+console.log('```mermaid');
+console.log('graph TD');
+toMermaid(tree).forEach(line => console.log(line));
+
+console.log('```');
+console.log();
