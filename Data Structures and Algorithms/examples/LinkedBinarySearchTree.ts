@@ -69,6 +69,12 @@ const toc = {
 
     console.debug(tree.search(3));
   },
+
+  traverse() {
+    const tree = sample();
+
+    console.debug(tree.elements({ putParentAt: 1 }).toArray());
+  }
 };
 
 for (const [feature, action] of Object.entries(toc)) {

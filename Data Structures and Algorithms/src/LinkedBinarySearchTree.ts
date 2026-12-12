@@ -13,6 +13,7 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
 
     if (!this.root) {
       this.root = newNode;
+      path.push(newNode);
       return path;
     }
 
@@ -23,6 +24,7 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
         if (!cursor.left) {
           path.push(cursor);
           cursor.left = newNode;
+          path.push(newNode);
           return path;
         }
 
@@ -32,6 +34,7 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
         if (!cursor.right) {
           path.push(cursor);
           cursor.right = newNode;
+          path.push(newNode);
           return path;
         }
 

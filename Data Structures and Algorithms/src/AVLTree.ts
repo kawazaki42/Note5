@@ -1,5 +1,41 @@
+import assert from "assert";
 import LinkedBinarySearchTree from "./LinkedBinarySearchTree";
-import type { LinkedBinaryTreeNode } from "./LinkedBinaryTree";
+import { LinkedBinaryTreeNode } from "./LinkedBinaryTree";
+
+type NodeWithParent<T> = {
+    parent: LinkedBinaryTreeNode<T> | null,
+    // path: 'left' | 'right',
+    child: LinkedBinaryTreeNode<T>,
+}
+
+type ChildType = 'left' | 'right';
+
+function relation<T>(parent: LinkedBinaryTreeNode<T>, child: LinkedBinaryTreeNode<T>): 'left' | 'right' {
+    // if (nodeInfo.parent.left === nodeInfo.child)
+    //     // nodeParentId = 0;
+    //     return 'left'
+    // else if (nodeInfo.parent.right === nodeInfo.child)
+    //     nodeParentId = 1;
+    // else
+    //     assert.fail();
+
+    // if (nodeInfo.parent === null)
+        // throw Error();
+
+    const candidates: ('left' | 'right')[] = ['left', 'right'];
+
+    for (const subscript of candidates) {
+        if (parent[subscript] === child)
+            return subscript;
+    }
+
+    throw Error();
+}
+
+// | {
+//     parent: null,
+//     child: LinkedBinaryTreeNode<T>,
+// }
 
 export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
     static balanceFactor<T>(tree: LinkedBinaryTreeNode<T>) {
@@ -13,17 +49,102 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         return 1 + Math.max(AVLTree.height(tree.left), AVLTree.height(tree.right));
     }
 
+    // rebalance(path: LinkedBinaryTreeNode<T>[]) {
+
+    // }
+
+    private static inverseTab: Record<ChildType, ChildType> = {left: 'right', right: 'left'}
+
+    static rotate<T>(heavy: 'left' | 'right', nodeInfo: NodeWithParent<T>) {
+        if (nodeInfo.parent === null)
+            throw Error;
+
+        const light = this.inverseTab[heavy];
+
+        nodeInfo.parent[heavy] = nodeInfo.child[light];
+        nodeInfo.child[light] = nodeInfo.parent;
+
+        return nodeInfo.child;
+    }
+
     override insert(element: T) {
         const path = super.insertWithPath(element);
 
-        let oldBal = 0;
+        // let childBal = 0;
 
-        for (const node of path.reverse()) {
-            const bal = AVLTree.balanceFactor(node);
-            // if (Math.abs() > 1) {
-            //     throw new Error("TODO!!!");
-            // }
-            oldBal = bal;
+        // const bal = new Map<LinkedBinaryTreeNode<T>, number>();
+
+        // const order = path.reverse();
+
+        for (let i = path.length - 1; i >= 1; i--) {
+            const cursor: NodeWithParent<T> = { child: path[i]!, parent: path[i - 1] ?? null };
+            // const parent = path[i - 1]!;
+            // const child = path[i]!;
+            // if (cursor.parent === null)
+            //     throw Error('not implemented');
+
+            const bal = AVLTree.balanceFactor(cursor.child);
+
+            if (cursor.parent === null)
+                continue;
+
+            // const nodeBal = AVLTree.balanceFactor(cursor.parent);
+            // bal.set(cursor.child, AVLTree.balanceFactor(cursor.child));
+            if (Math.abs(AVLTree.balanceFactor(cursor.parent)) < 2) {
+                // childBal = nodeBal;
+                continue;
+            }
+            // oldBal = bal;
+
+            // const parent = path[i - 1];
+
+            const rel = relation(cursor.parent!, cursor.child);
+
+            // const cursorParent: NodeWithParent<T> | null = cursor.parent !== null
+            //     ? { child: cursor.parent, parent: path[i - 2] ?? null }
+            //     : null;
+
+            let newRoot;
+
+            if (rel === 'right') {
+                if (bal >= 0) {
+                    // single left
+
+                    // replace heavy subtree with a lighter one
+                    // cursor.parent.right = cursor.child.left;
+
+                    // // move parent down
+                    // cursor.child.left = cursor.parent;
+
+                    // const newRoot = cursor.child;
+                    newRoot = AVLTree.rotate('right', cursor);
+                } else {
+                    // right-left
+                    AVLTree.rotate('left', { parent: cursor.child, child: cursor.child.left! });
+                    newRoot = AVLTree.rotate('right', cursor);
+                }
+            } else if (rel === 'left') {
+                if (bal <= 0) {
+                    // cursor.parent.left = cursor.child.right;
+                    // cursor.child.right = cursor.parent;
+                    newRoot = AVLTree.rotate('left', cursor);
+                } else {
+                    AVLTree.rotate('right', { parent: cursor.child, child: cursor.child.right! });
+                    newRoot = AVLTree.rotate('left', cursor);
+                }
+            } else throw Error;
+
+            const grandparent = path[i - 2];
+
+            if (grandparent !== undefined) {
+                // const rel = relation({ parent: grandparent, child: cursor.parent! });
+                const rel = relation(grandparent, cursor.parent!);
+                grandparent[rel] = newRoot;
+            } else {
+                this.root = newRoot;
+            }
+
+            // childBal = nodeBal;
         }
     }
 }
