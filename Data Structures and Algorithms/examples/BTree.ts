@@ -1,23 +1,28 @@
 import { BTree, toMermaid } from "../src/BTree";
 
-const tree = new BTree(2);
+const tree = new BTree(3);
 
-[1, 2, 3, 4, 5, 6, 7, 8, 9].forEach((it) => tree.insert(it));
+const data = [4, 2, 1, 3, 6, 5, 7, 8, 9];
 
-console.log('```mermaid');
-console.log('graph TD');
-toMermaid(tree).forEach(line => console.log(line));
+data.forEach((it) => tree.insert(it));
 
-console.log('```');
-console.log();
+function dump() {
+    console.log('```mermaid');
+    console.log('graph TD');
+    toMermaid(tree).forEach(line => console.log(line));
+
+    console.log('```');
+    console.log();
+}
+
+dump();
 
 console.log(tree.search(9));
 
-tree.delete(4);
+// tree.delete(4);
 
-console.log('```mermaid');
-console.log('graph TD');
-toMermaid(tree).forEach(line => console.log(line));
-
-console.log('```');
-console.log();
+data.forEach(value => {
+  console.log(`deleting ${value}`);
+  tree.delete(value);
+  dump();
+});

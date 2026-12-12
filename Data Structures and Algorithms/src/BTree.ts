@@ -155,10 +155,10 @@ export class BTreeNode<T> {
       const result = left.popLeftmost();
 
       if (left.data.length === 0) {
-        // assert(left.children.length === 1);
-        const [grandchild, ...none] = left.children;
+        assert(left.children.length === 1);
+        const [grandchild] = left.children;
         assert(grandchild !== undefined);
-        assert(none.length === 0);
+        // assert(none.length === 0);
 
         // Replace left
         this.children[0] = grandchild;
@@ -254,6 +254,8 @@ export class BTree<T> {
     
     // const path: (BTreeNode<T>)[] = [];
 
+    let cursorParent: [BTreeNode<T> | null, number] = [null, 0];
+
     while (true) {
       // for (const cursor of layer) {
       const [found, index] = cursor.searchFlat(element);
@@ -268,15 +270,34 @@ export class BTree<T> {
         }
 
         const [left, right] = newChild.children;
+        
+        assert(left !== undefined);
+        assert(right !== undefined);
 
-        assert(left !== null && left !== undefined);
-        assert(right !== null && right !== undefined);
+        if (right === null) {
+          newChild = left;
+        } else {
+          const newValue = right.popLeftmost();
 
-        const newValue = right.popLeftmost();
+          if (right.data.length === 0) {
+            const grandchild = right.children[0];
+            assert(grandchild !== undefined);
+            newChild.children[1] = grandchild;
+          }
+  
+          assert(newChild.data.length === 1);
+  
+          newChild.data[0] = newValue;
+        }
 
-        assert(newChild.data.length === 1);
 
-        newChild.data[0] = newValue;
+        const [parent, pos] = cursorParent;
+
+        if (parent === null)
+          this.root = newChild;
+        else
+          parent.children[pos] = newChild;
+
         return true;
       }
         // return [path, index];
@@ -286,6 +307,8 @@ export class BTree<T> {
 
       if (newCursor === null || newCursor === undefined)
         return false;
+
+      cursorParent = [cursor, index];
 
       cursor = newCursor;
       // }
@@ -299,22 +322,14 @@ export function *toMermaid<T>(tree: BTree<T>) {
 
   for (const layer of tree.layers()) {
     for (const node of layer) {
-      let parentId;
-
       if (node === null)
-        parentId = undefined;
-        // continue;
-      else
-        parentId = ids.get(node);
+        continue;
 
+      let parentId = ids.get(node);
       if (parentId === undefined) {
         parentId = nextId++;
-        if (node !== null)
-          ids.set(node, parentId);
-
-        const label = node === null ? "null" : node.data;
-
-        yield `${parentId}[${label}]`;
+        ids.set(node, parentId);
+        yield `${parentId}[${node.data}]`;
       }
 
       for (const child of node.children) {
@@ -324,18 +339,16 @@ export function *toMermaid<T>(tree: BTree<T>) {
           yield `${parentId} --> ${id}`;
           continue;
         }
+
         let childId = ids.get(child);
         if (childId === undefined) {
           childId = nextId++;
           ids.set(child, childId);
           yield `${childId}[${child.data}]`;
         }
+
         yield `${parentId} --> ${childId}`;
       }
     }
-
-    // prevLayer = layer;
   }
-
-  // tree.layers()
 }
