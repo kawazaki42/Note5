@@ -5,16 +5,7 @@ const tree = new AVLTree();
 
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(it => tree.insert(it));
 
-let repr;
-
-repr = toMermaid(tree.root!);
-
-console.log('```mermaid');
-console.log('graph');
-console.log(repr);
-console.log('```');
-
-console.log();
+dump()
 
 console.log(tree.root?.traverseBroadNullable({}).map(it => it?.data).toArray());
 
@@ -30,6 +21,11 @@ console.log(tree.root?.traverseBroadNullable({}).map(it => it?.data).toArray());
 // console.log('graph');
 // console.log(repr);
 // console.log('```');
+
+tree.elements({}).forEach(it => {
+    console.log(`${it} is at ${tree.search(it)}`);
+    console.log();
+});
 
 function dump() {
     console.log('```mermaid');
