@@ -1,4 +1,4 @@
-import LinkedBinaryTree, { LinkedBinaryTreeNode } from "./LinkedBinaryTree.ts";
+import LinkedBinaryTree, { Node } from "./LinkedBinaryTree.ts";
 
 export type Path = (0 | 1)[];
 
@@ -7,9 +7,9 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     this.insertWithPath(elem);
   }
 
-  protected insertWithPath(elem: T): LinkedBinaryTreeNode<T>[] {
-    const path: LinkedBinaryTreeNode<T>[] = [];
-    const newNode = new LinkedBinaryTreeNode(elem);
+  protected insertWithPath(elem: T): Node<T>[] {
+    const path: Node<T>[] = [];
+    const newNode = new Node(elem);
 
     if (!this.root) {
       this.root = newNode;
@@ -73,8 +73,8 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
   }
 
   private static appendRightRecursively<T>(
-    root: LinkedBinaryTreeNode<T>,
-    newChild: LinkedBinaryTreeNode<T>,
+    root: Node<T>,
+    newChild: Node<T>,
   ): void {
     while (root.right) {
       root = root.right;
@@ -90,9 +90,9 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
    * @returns Appropriate replacement for `cursor` (or `null` for deleted value)
    */
   private static recursiveDelete<T>(
-    cursor: LinkedBinaryTreeNode<T>,
+    cursor: Node<T>,
     elem: T,
-  ): LinkedBinaryTreeNode<T> | null {
+  ): Node<T> | null {
     if (elem < cursor.data) {
       if (cursor.left)
         cursor.left = LinkedBinarySearchTree.recursiveDelete(cursor.left, elem);
@@ -125,7 +125,7 @@ export default class LinkedBinarySearchTree<T> extends LinkedBinaryTree<T> {
     return cursor;
   }
 
-  static popLeftmost<T>(root: LinkedBinaryTreeNode<T>, replace: (value: LinkedBinaryTreeNode<T> | null) => void): T {
+  static popLeftmost<T>(root: Node<T>, replace: (value: Node<T> | null) => void): T {
     if (root.left === null) {
       replace(root.right);
       return root.data;

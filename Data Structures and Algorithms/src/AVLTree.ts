@@ -1,16 +1,16 @@
 import assert from "assert";
 import LinkedBinarySearchTree from "./LinkedBinarySearchTree";
-import { LinkedBinaryTreeNode } from "./LinkedBinaryTree";
+import { Node } from "./LinkedBinaryTree";
 
 type NodeWithParent<T> = {
-    parent: LinkedBinaryTreeNode<T> | null,
+    parent: Node<T> | null,
     // path: 'left' | 'right',
-    child: LinkedBinaryTreeNode<T>,
+    child: Node<T>,
 }
 
 type ChildType = 'left' | 'right';
 
-function relation<T>(parent: LinkedBinaryTreeNode<T>, child: LinkedBinaryTreeNode<T>): 'left' | 'right' {
+function relation<T>(parent: Node<T>, child: Node<T>): 'left' | 'right' {
     // if (nodeInfo.parent.left === nodeInfo.child)
     //     // nodeParentId = 0;
     //     return 'left'
@@ -38,11 +38,11 @@ function relation<T>(parent: LinkedBinaryTreeNode<T>, child: LinkedBinaryTreeNod
 // }
 
 export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
-    static balanceFactor<T>(tree: LinkedBinaryTreeNode<T>) {
+    static balanceFactor<T>(tree: Node<T>) {
         return AVLTree.height(tree.right) - AVLTree.height(tree.left);
     }
 
-    static height<T>(tree: LinkedBinaryTreeNode<T> | null): number {
+    static height<T>(tree: Node<T> | null): number {
         if (tree === null)
             return 0;
 

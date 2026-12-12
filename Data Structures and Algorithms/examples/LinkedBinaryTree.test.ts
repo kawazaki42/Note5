@@ -1,24 +1,24 @@
-import { LinkedBinaryTreeNode } from "../src/LinkedBinaryTree.ts";
+import { Node } from "../src/LinkedBinaryTree.ts";
 import type { DeepTraverseOptions } from "../src/BinaryTree.ts";
 import { describe, it, expect, test } from "bun:test";
 
 function sample() {
-  const root = new LinkedBinaryTreeNode(1);
+  const root = new Node(1);
 
-  root.left = new LinkedBinaryTreeNode(2);
-  root.right = new LinkedBinaryTreeNode(3);
+  root.left = new Node(2);
+  root.right = new Node(3);
 
-  root.left.left = new LinkedBinaryTreeNode(4);
-  root.left.right = new LinkedBinaryTreeNode(5);
+  root.left.left = new Node(4);
+  root.left.right = new Node(5);
 
-  root.right.left = new LinkedBinaryTreeNode(6);
-  root.right.right = new LinkedBinaryTreeNode(7);
+  root.right.left = new Node(6);
+  root.right.right = new Node(7);
 
   return root;
 }
 
 function irregularTree() {
-  return LinkedBinaryTreeNode.fromRecursiveArray([
+  return Node.fromRecursiveArray([
     "F",
     ["B", ["A"], ["D", ["C"], ["E"]]],
     ["G", undefined, ["I", ["H"], undefined]],

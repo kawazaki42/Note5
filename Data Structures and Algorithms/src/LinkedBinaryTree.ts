@@ -27,7 +27,7 @@ type BroadTraverseOptions = {
 export type TraverseOptions = DeepTraverseOptions | BroadTraverseOptions;
 
 export default class LinkedBinaryTree<T> {
-  public root: LinkedBinaryTreeNode<T> | null = null;
+  public root: Node<T> | null = null;
 
   // override flattenBroad(options: {
   //   inverseHorizontal?: boolean;
@@ -65,15 +65,15 @@ export default class LinkedBinaryTree<T> {
   }
 }
 
-export class LinkedBinaryTreeNode<T> {
+export class Node<T> {
   data: T;
-  left: LinkedBinaryTreeNode<T> | null = null;
-  right: LinkedBinaryTreeNode<T> | null = null;
+  left: Node<T> | null = null;
+  right: Node<T> | null = null;
 
   constructor(
     data: T,
-    left?: LinkedBinaryTreeNode<T>,
-    right?: LinkedBinaryTreeNode<T>,
+    left?: Node<T>,
+    right?: Node<T>,
   ) {
     // super();
 
@@ -95,21 +95,21 @@ export class LinkedBinaryTreeNode<T> {
     data,
     left,
     right,
-  ]: RecursiveArray<T>): LinkedBinaryTreeNode<T> {
+  ]: RecursiveArray<T>): Node<T> {
     const left_ = left
-      ? LinkedBinaryTreeNode.fromRecursiveArray(left)
+      ? Node.fromRecursiveArray(left)
       : undefined;
     const right_ = right
-      ? LinkedBinaryTreeNode.fromRecursiveArray(right)
+      ? Node.fromRecursiveArray(right)
       : undefined;
-    return new LinkedBinaryTreeNode(data, left_, right_);
+    return new Node(data, left_, right_);
   }
 
   *traverseDeep({
     flipHorizontal,
     putParentAt,
     // action,
-  }: DeepTraverseOptions): Generator<LinkedBinaryTreeNode<T>> {
+  }: DeepTraverseOptions): Generator<Node<T>> {
     const subtrees = [this.left, this.right];
 
     if (flipHorizontal) subtrees.reverse();
@@ -185,7 +185,7 @@ export class LinkedBinaryTreeNode<T> {
     // action: Action<T>;
     flipHorizontal?: boolean;
     flipVertical?: boolean;
-  }): Generator<LinkedBinaryTreeNode<T> | null> {
+  }): Generator<Node<T> | null> {
     if (flipVertical) {
       // O(n) space algorithm
       // return this.flattenBroad({ inverseVertical }).forEach(action);
@@ -198,8 +198,8 @@ export class LinkedBinaryTreeNode<T> {
       return;
     }
 
-    let order: (LinkedBinaryTreeNode<T> | null)[] = [this];
-    let more: (LinkedBinaryTreeNode<T> | null)[] = [];
+    let order: (Node<T> | null)[] = [this];
+    let more: (Node<T> | null)[] = [];
 
     while (order.length !== 0) {
       // console.log(order.map(it => it.data));
@@ -346,7 +346,7 @@ function arrayTreeToMermaid<T>(
 // }
 
 export function toMermaid<T>(
-  tree: LinkedBinaryTreeNode<T>,
+  tree: Node<T>,
   prefix: string | null = "```mermaid\ngraph TD",
   suffix: string | null = "```",
 ): string {
