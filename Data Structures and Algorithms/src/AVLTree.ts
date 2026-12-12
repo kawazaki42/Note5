@@ -10,7 +10,7 @@ type NodeWithParent<T> = {
 
 type ChildType = 'left' | 'right';
 
-function relation<T>(parent: Node<T>, child: Node<T>): 'left' | 'right' {
+export function relation<T>(parent: Node<T>, child: Node<T>): 'left' | 'right' {
     // if (nodeInfo.parent.left === nodeInfo.child)
     //     // nodeParentId = 0;
     //     return 'left'
@@ -30,6 +30,13 @@ function relation<T>(parent: Node<T>, child: Node<T>): 'left' | 'right' {
     }
 
     throw Error();
+}
+
+const inverseTab: Record<ChildType, ChildType> = {left: 'right', right: 'left'}
+
+
+export function inverseRelation(t: ChildType) {
+    return inverseTab[t];
 }
 
 // | {
