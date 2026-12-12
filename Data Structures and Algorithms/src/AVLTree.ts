@@ -70,7 +70,8 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         return nodeInfo.child;
     }
 
-    balance(path: Node<T>[]) {
+    balance(path: Node<T>[], heavy: ChildType) {
+        let rel = heavy;
         // let childBal = 0;
 
         // const bal = new Map<LinkedBinaryTreeNode<T>, number>();
@@ -99,7 +100,9 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
             // const parent = path[i - 1];
 
-            const rel = relation(cursor.parent!, cursor.child);
+            // const rel = relation(cursor.parent!, cursor.child);
+            // heavy = relation(cursor.parent, cursor.child);
+            // const rel = heavy;
 
             // const cursorParent: NodeWithParent<T> | null = cursor.parent !== null
             //     ? { child: cursor.parent, parent: path[i - 2] ?? null }
@@ -146,17 +149,28 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
             }
 
             // childBal = nodeBal;
+            rel = relation(cursor.parent, cursor.child);
         }
     }
 
     override insert(element: T) {
         const path = super.insertWithPath(element);
-        this.balance(path);
+        this.balance(path, );
     }
 
-    // override delete(element: T) {
-    //     const [path, setNode] = this.traceNode(element);
+    override delete(element: T) {
+        const path = this.deleteAndGetPath(element);
 
+        if (path === null)
+            return;
 
-    // }
+        const removed = path.at(-1)!;
+
+        const parent = path.at(-2);
+
+        if (parent === undefined || removed === undefined)
+            return;
+
+        const rel = relation(parent, removed);
+    }
 }
