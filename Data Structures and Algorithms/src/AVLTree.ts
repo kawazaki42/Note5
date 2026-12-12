@@ -49,10 +49,6 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         return 1 + Math.max(AVLTree.height(tree.left), AVLTree.height(tree.right));
     }
 
-    // rebalance(path: LinkedBinaryTreeNode<T>[]) {
-
-    // }
-
     private static inverseTab: Record<ChildType, ChildType> = {left: 'right', right: 'left'}
 
     static rotate<T>(heavy: 'left' | 'right', nodeInfo: NodeWithParent<T>) {
@@ -67,9 +63,7 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         return nodeInfo.child;
     }
 
-    override insert(element: T) {
-        const path = super.insertWithPath(element);
-
+    balance(path: Node<T>[]) {
         // let childBal = 0;
 
         // const bal = new Map<LinkedBinaryTreeNode<T>, number>();
@@ -146,5 +140,10 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
             // childBal = nodeBal;
         }
+    }
+
+    override insert(element: T) {
+        const path = super.insertWithPath(element);
+        this.balance(path);
     }
 }
