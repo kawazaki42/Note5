@@ -1,3 +1,5 @@
+import { ArrayTreeRelatives } from "dsa";
+
 class ArgumentError extends Error { };
 
 const BITS_PER_IPV4_ADDRESS = 32;
@@ -90,6 +92,10 @@ class IPNetwork {
     //     console.assert(int !== this.asInt32());
 
     // }
+
+    toString() {
+        return `${this.octets.join('.')}/${this.prefixLength}`;
+    }
 }
 
 class Subnet {
@@ -166,8 +172,92 @@ function closestPow2(x: number): number {
     return Math.ceil(bits);
 }
 
-function main() {
-    const [network, subnets] = parseArgs(process.argv);
+
+interface MermaidOptions {
+  brackets: [string, string];
+}
+
+function mermaidNode(
+  index: number,
+  value: string,
+  { brackets: [open, close] }: MermaidOptions,
+): string {
+  return `${index}${open}${value}${close}`;
+}
+
+function arrayTreeToMermaid<T>(
+  flatData: T[],
+  opts: MermaidOptions = { brackets: ["[", "]"] },
+): string {
+  return flatData
+    .map((value, index) => {
+      // if (value === undefined) return "";
+
+      const label = value === undefined ? 'null' : String(value);
+
+      const node = mermaidNode(index, label, opts);
+
+      if (index === 0) return node;
+
+      const parentId = ArrayTreeRelatives.parent(index);
+      // const parent = mermaidNode(parentId)
+
+      if (flatData[parentId] === undefined)
+        return '';
+
+      return `${parentId} --> ${node}`;
+    })
+    .join("\n");
+}
+
+
+// function* streamMermaid<T>(
+//   tree: LinkedBinaryTreeNode<T>,
+//   prefix: string | null = "```mermaid\ngraph TD",
+//   suffix: string | null = "```",
+// ): Generator<string> {
+//   if (prefix !== null) yield prefix;
+
+//   // const links = linksIn(tree).toArray();
+
+//   const order = tree.traverseBroadNullable({});
+
+//   const last = links.pop();
+
+//   yield* links.map(
+//     ([parent, child, childData]) => `${parent} --> ${child}((${childData}))`,
+//   );
+
+//   if (last !== undefined) {
+//     const [parent, child, data] = last;
+
+//     console.assert(parent === child);
+
+//     yield `${parent}((${data}))`;
+//   }
+
+//   if (suffix !== null) yield suffix;
+// }
+
+export function toMermaid<T>(
+//   tree: Node<T>,
+  flatData: T[],
+  prefix: string | null = "```mermaid\ngraph TD",
+  suffix: string | null = "```",
+): string {
+  // return streamMermaid(tree, prefix, suffix).toArray().join("\n");
+//   const data = tree
+//     .traverseBroadNullable({})
+//     .map(it => it === null ? undefined : it.data)
+//     .toArray();
+
+  return arrayTreeToMermaid(flatData);
+}
+
+
+async function main() {
+    const [network, subnets] = await parseJsonFile('example.in.json');
+    // const [network, subnets] = parseArgs(process.argv);
 
     subnets.sort((a, b) => a.maskLength - b.maskLength);
 
@@ -200,8 +290,9 @@ function main() {
     // let arrayTree: [IPNetwork, Subnet | null][] = [[network, null]]
     let arrayTree: [{
         network: IPNetwork,
-        task: Subnet | 'unused' | null,
-    }] = [{
+        // task: Subnet | 'unused' | null,
+        task: Subnet | null,
+    }| undefined] = [{
         network,
         task: null,
     }];
@@ -211,25 +302,49 @@ function main() {
 
     for (const task of subnets) {
         while (true) {
-            const [left, right] = arrayTree[i]!.network.bisect();
-            arrayTree.push({network: left, task: null});
-            arrayTree.push({network: right, task: null});
+            const assignment = arrayTree[i];
 
-            arrayTree[i]!.task = 'unused';
+            if (assignment === undefined) {
+                arrayTree.push(undefined, undefined);
+                i++;
+                continue;
+            }
+
+            const parent = arrayTree[ArrayTreeRelatives.parent(i)];
+
+            if (i !== 0 && (parent?.task ?? null !== null)) {
+                arrayTree.push(undefined, undefined);
+            } else {
+                const [left, right] = assignment.network.bisect();
+                arrayTree.push({network: left, task: null});
+                arrayTree.push({network: right, task: null});
+                // arrayTree[ArrayTreeRelatives.leftChildOf(i)] = {network: left, task: null};
+                // arrayTree[ArrayTreeRelatives.rightChildOf(i)] = {network: right, task: null};
+                // arrayTree.length = ArrayTreeRelatives.rightChildOf(i);
+            }
+
+            // arrayTree[i]!.task = 'unused';
 
             // arrayTree.push([right, null]);
     
             // JSON.stringify(1, null, )
-            i++;
-
+            
+            console.debug(assignment.network.prefixLength);
+            console.debug(task.maskLength);
+            console.debug();
+            
             if (
-                arrayTree[i]!.network.prefixLength === task.maskLength
-                && arrayTree[i]!.task === null
+                assignment.network.prefixLength === task.maskLength
+                && assignment.task === null
             ) break;
+
+            i++;
         }
         
         arrayTree[i]!.task = task;
-
+        arrayTree[ArrayTreeRelatives.leftChildOf(i)] = undefined;
+        arrayTree[ArrayTreeRelatives.rightChildOf(i)] = undefined;
+        i++
 
     }
 
@@ -257,8 +372,32 @@ function main() {
     
     // console.debug(Bun.YAML.stringify(tree, null, 2));
     // console.debug(JSON.stringify(tree, null, 2))
-    console.debug(JSON.stringify(arrayTree, null, 2))
+    // console.debug(JSON.stringify(arrayTree, null, 2))
     // console.debug(tree);
+
+    const repr = arrayTree.map(it => {
+        if (it === undefined)
+            return undefined;
+
+        const { network, task } = it;
+
+        let taskStr;
+
+        if (task === null)
+            taskStr = 'unused';
+        else {
+            const { name, size } = task;
+            taskStr = `"${name} (${size}/${2 ** task.bitLength})"`;
+        }
+
+        return `${taskStr}: ${network}`;
+    })
+
+    console.log('```mermaid');
+    console.log('graph LR');
+    console.log(toMermaid(repr));
+    console.log('```');
+
 
     // for (const net of subnets) {
     //     if net
@@ -279,4 +418,42 @@ function main() {
     // console.debug(maskSizes.map(it => 2 ** it));
 }
 
-main();
+await main();
+
+async function parseJsonFile(filename: string): Promise<[IPNetwork, Subnet[]]> {
+    
+    // const args = argv.toSpliced(0, 2);
+
+    const config = await Bun.file(filename).json() as {
+        mainNetwork: string,
+        subnets: {
+            [name: string]: number
+        }
+    };
+
+    const { mainNetwork: networkStr, subnets: subnetMap } = config;
+
+    // const [networkStr, ...subnetStrs] = args;
+
+    // const subnets = subnetStrs.map(desc => Subnet.parse(desc));
+
+    const subnets = Object.entries(subnetMap).map( ([name, size]) => new Subnet(name, size) )
+
+    // const [networkStr, ...subnetStrs] = args;
+
+    // console.debug(subnetStrs);
+
+    if (networkStr === undefined) {
+        throw new ArgumentError("No toplevel network specified");
+    }
+
+    if (subnets.length < 1)
+        throw new ArgumentError("No subnetwork sizes specified");
+
+    const network = IPNetwork.parse(networkStr);
+
+    if (network === null)
+        throw new ArgumentError("Invalid IPv4 address");
+
+    return [network, subnets];
+}

@@ -1,0 +1,12 @@
+{
+    "mainNetwork": "192.168.0.0/24",
+    "subnets": {
+        "user": 20,
+        "print": 5,
+        "wifi": 4,
+        "srv": 18,
+        "voip": 31,
+        "access": 20,
+        "iptv": 50
+    }
+}

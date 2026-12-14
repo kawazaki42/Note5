@@ -9,5 +9,6 @@
   },
   "peerDependencies": {
     "typescript": "^7"
-  }
+  },
+  "exports": "./src/index.ts"
 }
