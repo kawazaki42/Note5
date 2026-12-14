@@ -5,7 +5,7 @@ const tree = new RBTree();
 
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(it => tree.insert(it));
 
-dump()
+dump();
 
 console.log(tree.root?.traverseBroadNullable({}).map(it => it?.data).toArray());
 

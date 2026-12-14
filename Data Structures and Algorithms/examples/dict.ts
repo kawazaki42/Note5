@@ -20,7 +20,7 @@ dict.set('endofunctor', 'idk')
 
 console.log(JSON.stringify(dict, null, 2));
 
-console.log( dict.get('root'), dict.get('toor'), dict.get('endofunctor'), dict.get('AAA') )
+console.log( dict.get('lego'), dict.get('oleg'), dict.get('gelo'), dict.get('endofunctor'), dict.get('AAA') )
 
 console.log( dict.remove('oleg') );
 console.log(JSON.stringify(dict, null, 2));
