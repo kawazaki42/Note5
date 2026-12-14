@@ -69,7 +69,7 @@ export class BTreeNode<T> {
     if (this.data.length + child.data.length > this.capacity)
       return false;
 
-    const where = this.getPushPosFor(child.data[0]!);
+    const where = this.getPushPosFor(child.data.at(-1)!);
     this.data.splice(where, 0, ...child.data);
     this.children.splice(where, 1, ...child.children);
 
@@ -129,8 +129,16 @@ export class BTreeNode<T> {
     const leftChildren = this.children.slice(0, centerIndex + 1);
     const rightChildren = this.children.slice(centerIndex + 1);
 
-    const leftNode = new BTreeNode(leftElems, leftChildren, this.capacity);
-    const rightNode = new BTreeNode(rightElems, rightChildren, this.capacity);
+    let leftNode: BTreeNode<T> | null = new BTreeNode(leftElems, leftChildren, this.capacity);
+    let rightNode: BTreeNode<T> | null = new BTreeNode(rightElems, rightChildren, this.capacity);
+
+    if (leftElems.length === 0) {
+      leftNode = leftChildren[0]!;
+    }
+
+    if (rightElems.length === 0) {
+      rightNode = rightChildren[0]!;
+    }
 
     // return [newRootValue, leftNode, rightNode];
     return new BTreeNode([newRootValue], [leftNode, rightNode], this.capacity);
@@ -295,8 +303,18 @@ export class BTree<T> {
 
         if (parent === null)
           this.root = newChild;
-        else
+        // else if (newChild === null || !parent.merge(newChild))
+        else 
           parent.children[pos] = newChild;
+
+        if (newChild !== null) {
+          const [left, right] = newChild.children;
+          if (right !== null && right !== undefined)
+            newChild.merge(right);
+          if (left !== null && left !== undefined)
+            newChild.merge(left);
+        }
+
 
         return true;
       }
