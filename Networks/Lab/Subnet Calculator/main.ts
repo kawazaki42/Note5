@@ -375,6 +375,15 @@ async function main() {
     // console.debug(JSON.stringify(arrayTree, null, 2))
     // console.debug(tree);
 
+    const file = Bun.file('example.out.md');
+    // file.writer({ highWaterMark: })
+    
+    
+    file.write('');
+    
+    const stream = file.writer();
+    stream.start();
+
     const repr = arrayTree.map(it => {
         if (it === undefined)
             return undefined;
@@ -384,20 +393,21 @@ async function main() {
         let taskStr;
 
         if (task === null)
-            taskStr = 'unused';
+            taskStr = `unused (${2 ** network.suffixLength})`;
         else {
             const { name, size } = task;
-            taskStr = `"${name} (${size}/${2 ** task.bitLength})"`;
+            taskStr = `${name} (${size}/${2 ** task.bitLength})`;
         }
 
-        return `${taskStr}: ${network}`;
-    })
+        return `"${taskStr}: ${network}"`;
+    });
 
-    console.log('```mermaid');
-    console.log('graph LR');
-    console.log(toMermaid(repr));
-    console.log('```');
+    stream.write('```mermaid\n');
+    stream.write('graph LR\n');
+    stream.write(toMermaid(repr));
+    stream.write('\n```\n');
 
+    stream.end();
 
     // for (const net of subnets) {
     //     if net
