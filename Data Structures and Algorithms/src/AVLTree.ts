@@ -70,8 +70,8 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         return nodeInfo.child;
     }
 
-    balance(path: Node<T>[], heavy: ChildType) {
-        let rel = heavy;
+    balance(path: Node<T>[], inverse = false) {
+        // let rel = heavy;
         // let childBal = 0;
 
         // const bal = new Map<LinkedBinaryTreeNode<T>, number>();
@@ -100,7 +100,9 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
             // const parent = path[i - 1];
 
-            // const rel = relation(cursor.parent!, cursor.child);
+            let rel = relation(cursor.parent!, cursor.child);
+            // if (inverse)
+            //     rel = inverseRelation(rel);
             // heavy = relation(cursor.parent, cursor.child);
             // const rel = heavy;
 
@@ -144,7 +146,7 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
                 // const rel = relation({ parent: grandparent, child: cursor.parent! });
                 const newRel = relation(grandparent, cursor.parent!);
                 grandparent[newRel] = newRoot;
-                rel = newRel;
+                // rel = newRel;
             } else {
                 this.root = newRoot;
                 break;
@@ -163,29 +165,112 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
             return;
 
         const heavy = relation(parent, newNode);
-        this.balance(path, heavy);
+        this.balance(path);
     }
 
     override delete(element: T) {
-        const pathAndRel = this.deleteAndGetPath(element);
+        // this.deleteInner(element);
+        const [path, setNode] = this.traceNode(element);
 
-        if (pathAndRel === null)
+        if (path === null)
             return;
 
-        const [path, rel] = pathAndRel;
+        this.deleteByPath(path as Node<T>[]);
 
-        const removed = path.pop()!;
-
-        const parent = path.at(-1);
-
-        if (parent === undefined || removed === undefined)
-            return;
-
-        // const rel = relation(parent, removed);
-
-        if (rel === null)
-            return;
-
-        this.balance(path, inverseRelation(rel));
     }
+
+    private deleteByPath(path: Node<T>[]) {
+        // const [node] = this.deleteInner(path as Node<T>[]);
+        const node = path.at(-1);
+        const balPath = path.slice(0, path.length - 1);
+
+        if (node === undefined)
+            return;
+
+        const children = [node.left, node.right];
+        const childCount = children.filter(it => it !== null).length;
+
+        const parent = path.at(-2);
+        let setNode = (replacement: Node<T> | null) => this.root = replacement;
+
+        let linkFromParent: 'left' | 'right' | undefined;
+
+        if (parent !== undefined) {
+            linkFromParent = relation(parent, node);
+            const linkClosed = linkFromParent!;
+            const parentClosed = parent;
+
+            setNode = (replacement: Node<T> | null) => parentClosed[linkClosed] = replacement;
+        }
+
+
+
+        // if (childCount === 1) {
+        //     const parent = path[i - 1];
+        //     if (parent !== undefined)
+        //         (parent as Node<T>).color = Color.Black;
+        //     return [deleted, setNode];
+        // }
+
+        if (node.left === null) {
+            setNode(node.right);
+            if (node.right !== null) {
+                balPath.push(node.right);
+                // linkFromParent = 'left';
+            }
+                // node.right.color = Color.Black;
+            if (linkFromParent !== undefined)
+                // this.balance(balPath, inverseRelation(linkFromParent))
+                this.balance(balPath, true);
+                undefined;
+            return;
+        }
+
+        if (node.right === null) {
+            setNode(node.left);
+            if (node.left !== null) {
+                balPath.push(node.left);
+                // linkFromParent = 'right';
+            }
+                // node.left.color = Color.Black;
+            if (linkFromParent !== undefined)
+                this.balance(balPath, true);
+                // this.balance(balPath, inverseRelation(linkFromParent))
+                undefined;
+            return;
+        }
+
+        // const replacement = RBTree.popLeftmost(node.right, (replacement) => node.right = replacement as Node<T>);
+        // setNode(replacement);
+        // node.data = replacement;
+
+        const relPath = AVLTree.traceLeftmost(node.right);
+        const absPath = [...path, ...relPath] as Node<T>[];
+        node.data = absPath.at(-1)!.data;
+        this.deleteByPath(absPath);
+    }
+    
+
+    // override delete(element: T) {
+    //     const pathAndRel = this.deleteAndGetPath(element);
+
+    //     if (pathAndRel === null)
+    //         return;
+
+    //     const [path, rel] = pathAndRel;
+
+    //     const removed = path.pop()!;
+
+    //     const parent = path.at(-1);
+
+    //     if (parent === undefined || removed === undefined)
+    //         return;
+
+    //     // const rel = relation(parent, removed);
+
+    //     if (rel === null)
+    //         return;
+
+    //     this.balance(path, inverseRelation(rel));
+    // }
 }
