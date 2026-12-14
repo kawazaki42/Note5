@@ -142,35 +142,50 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
             if (grandparent !== undefined) {
                 // const rel = relation({ parent: grandparent, child: cursor.parent! });
-                const rel = relation(grandparent, cursor.parent!);
-                grandparent[rel] = newRoot;
+                const newRel = relation(grandparent, cursor.parent!);
+                grandparent[newRel] = newRoot;
+                rel = newRel;
             } else {
                 this.root = newRoot;
+                break;
             }
 
             // childBal = nodeBal;
-            rel = relation(cursor.parent, cursor.child);
         }
     }
 
     override insert(element: T) {
         const path = super.insertWithPath(element);
-        this.balance(path, );
+        const newNode = path.at(-1)!;
+        const parent = path.at(-2);
+
+        if (parent === undefined)
+            return;
+
+        const heavy = relation(parent, newNode);
+        this.balance(path, heavy);
     }
 
     override delete(element: T) {
-        const path = this.deleteAndGetPath(element);
+        const pathAndRel = this.deleteAndGetPath(element);
 
-        if (path === null)
+        if (pathAndRel === null)
             return;
 
-        const removed = path.at(-1)!;
+        const [path, rel] = pathAndRel;
 
-        const parent = path.at(-2);
+        const removed = path.pop()!;
+
+        const parent = path.at(-1);
 
         if (parent === undefined || removed === undefined)
             return;
 
-        const rel = relation(parent, removed);
+        // const rel = relation(parent, removed);
+
+        if (rel === null)
+            return;
+
+        this.balance(path, inverseRelation(rel));
     }
 }
