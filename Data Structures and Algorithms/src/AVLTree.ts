@@ -85,10 +85,27 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
             // if (cursor.parent === null)
             //     throw Error('not implemented');
 
-            const bal = AVLTree.balanceFactor(cursor.child);
-
             if (cursor.parent === null)
                 continue;
+
+            let rel;
+            try {
+                rel = relation(cursor.parent, cursor.child);
+            } catch {
+                continue;
+            }
+
+            if (inverse) {
+                rel = inverseRelation(rel)
+                const other = cursor.parent[rel];
+
+                if (other === null)
+                    continue;
+
+                cursor.child = other;
+            }
+
+            const bal = AVLTree.balanceFactor(cursor.child);
 
             // const nodeBal = AVLTree.balanceFactor(cursor.parent);
             // bal.set(cursor.child, AVLTree.balanceFactor(cursor.child));
@@ -100,7 +117,6 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
             // const parent = path[i - 1];
 
-            let rel = relation(cursor.parent!, cursor.child);
             // if (inverse)
             //     rel = inverseRelation(rel);
             // heavy = relation(cursor.parent, cursor.child);
