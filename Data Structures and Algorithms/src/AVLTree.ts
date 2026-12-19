@@ -78,6 +78,20 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
 
         // const order = path.reverse();
 
+        let siblingToCheck = null;
+
+        if (inverse) {
+            const parentOfDeleted = path.at(-1)!;
+            const { left, right } = parentOfDeleted;
+            if (left === null)
+                siblingToCheck = right;
+            if (right === null)
+                siblingToCheck = left;
+
+            if (siblingToCheck !== null)
+                path = path.toSpliced(path.length, 0, siblingToCheck);
+        }
+
         for (let i = path.length - 1; i >= 1; i--) {
             const cursor: NodeWithParent<T> = { child: path[i]!, parent: path[i - 1] ?? null };
             // const parent = path[i - 1]!;
@@ -95,21 +109,23 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
                 continue;
             }
 
-            if (inverse) {
+            if (inverse && siblingToCheck === null) {
                 rel = inverseRelation(rel)
                 const other = cursor.parent[rel];
-
+                
                 if (other === null)
                     continue;
-
+                
                 cursor.child = other;
+                // bal = -bal;
             }
+            
+            let bal = AVLTree.balanceFactor(cursor.child);
 
-            const bal = AVLTree.balanceFactor(cursor.child);
-
+            const parentBal = AVLTree.balanceFactor(cursor.parent);
             // const nodeBal = AVLTree.balanceFactor(cursor.parent);
             // bal.set(cursor.child, AVLTree.balanceFactor(cursor.child));
-            if (Math.abs(AVLTree.balanceFactor(cursor.parent)) < 2) {
+            if (Math.abs(parentBal) < 2) {
                 // childBal = nodeBal;
                 continue;
             }
@@ -142,8 +158,8 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
                     newRoot = AVLTree.rotate('right', cursor);
                 } else {
                     // right-left
-                    AVLTree.rotate('left', { parent: cursor.child, child: cursor.child.left! });
-                    newRoot = AVLTree.rotate('right', cursor);
+                    newRoot = AVLTree.rotate('left', { parent: cursor.child, child: cursor.child.left! });
+                    newRoot = AVLTree.rotate('right', { ...cursor, child: newRoot });
                 }
             } else if (rel === 'left') {
                 if (bal <= 0) {
@@ -151,8 +167,8 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
                     // cursor.child.right = cursor.parent;
                     newRoot = AVLTree.rotate('left', cursor);
                 } else {
-                    AVLTree.rotate('right', { parent: cursor.child, child: cursor.child.right! });
-                    newRoot = AVLTree.rotate('left', cursor);
+                    newRoot = AVLTree.rotate('right', { parent: cursor.child, child: cursor.child.right! });
+                    newRoot = AVLTree.rotate('left', { ...cursor, child: newRoot });
                 }
             } else throw Error;
 
@@ -203,8 +219,8 @@ export default class AVLTree<T> extends LinkedBinarySearchTree<T> {
         if (node === undefined)
             return;
 
-        const children = [node.left, node.right];
-        const childCount = children.filter(it => it !== null).length;
+        // const children = [node.left, node.right];
+        // const childCount = children.filter(it => it !== null).length;
 
         const parent = path.at(-2);
         let setNode = (replacement: Node<T> | null) => this.root = replacement;

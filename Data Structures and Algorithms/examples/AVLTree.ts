@@ -1,11 +1,14 @@
+import { file } from "bun";
 import AVLTree from "../src/AVLTree";
 import { toMermaid } from "../src/LinkedBinaryTree";
+
+// const output = file('Examples Output/avl.md');
 
 const tree = new AVLTree();
 
 [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].forEach(it => tree.insert(it));
 
-dump()
+dump();
 
 console.log(tree.root?.traverseBroadNullable({}).map(it => it?.data).toArray());
 
@@ -37,7 +40,7 @@ function dump() {
     console.log();
 }
 
-[4, 2, 1, 3, 6, 5, 7, 8, 9, 0].forEach(value => {
+[0, 2, 1, 6, 8, 9, 3, 4, 5, 6, 7, 8, 9].forEach(value => {
   console.log(`deleting ${value}`);
   tree.delete(value);
   dump();
