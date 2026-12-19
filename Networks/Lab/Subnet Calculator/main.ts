@@ -393,10 +393,10 @@ async function main() {
         let taskStr;
 
         if (task === null)
-            taskStr = `unused (${2 ** network.suffixLength})`;
+            taskStr = `unused (${2 ** network.suffixLength - 2})`;
         else {
             const { name, size } = task;
-            taskStr = `${name} (${size}/${2 ** task.bitLength})`;
+            taskStr = `${name} (${size}/${2 ** task.bitLength - 2})`;
         }
 
         return `"${taskStr}: ${network}"`;
